@@ -1,10 +1,10 @@
 === Authora : Easy login with mobile number ===
 Contributors: authora
-Tags: otp, mobile login, SMS login, OTP login, WordPress authentication, login with phone number, SMS verification, WooCommerce login, SMS gateway, Twilio, sms.ir, 
+Tags: otp, mobile login, SMS login, OTP login, WordPress authentication
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.7.10
+Stable tag: 1.7.11
 License: GPL v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
