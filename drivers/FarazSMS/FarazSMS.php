@@ -9,7 +9,7 @@ class AuthoraFarazSMS implements AuthoraSmsDriverInterface {
     protected $apiKey;
     protected $patternCode;
     protected $senderNumber;
-    protected $baseUrl = 'https://api2.ippanel.com/api/v1/sms/pattern/normal/send';
+    protected $baseUrl = 'https://api.iranpayamak.com/ws/v1/sms/pattern';
 
     public function __construct() {
         $this->apiKey = get_option('authora_farazsms_api_key');
@@ -18,21 +18,23 @@ class AuthoraFarazSMS implements AuthoraSmsDriverInterface {
     }
 
     public function sendVerifyCode($mobile, $code) {
-        $mobile = preg_replace('/^0/', '+98', $mobile);
+        $mobile = preg_replace('/^\+98/', '0', $mobile);
 
         $params = [
             'code' => $this->patternCode,
-            'sender' => $this->senderNumber,
             'recipient' => $mobile,
-            'variable' => [
+            'attributes' => [
                 'verification-code' => $code
-            ]
+            ],
+            'line_number' => $this->senderNumber,
+            'number_format' => 'english',
+            'schedule' => null
         ];
 
         $response = wp_remote_post($this->baseUrl, [
             'headers' => [
                 'accept' => 'application/json',
-                'apikey' => $this->apiKey,
+                'Api-Key' => $this->apiKey,
                 'Content-Type' => 'application/json'
             ],
             'body' => json_encode($params),
@@ -59,15 +61,15 @@ class AuthoraFarazSMS implements AuthoraSmsDriverInterface {
             return new WP_Error('sms_json_error', 'خطا در پردازش پاسخ سرور فراز اس ام اس: ' . $error_message);
         }
 
-        if (!isset($result['code']) || $result['code'] != 200) {
-            $error_message = isset($result['message']) ? $result['message'] : 'خطای نامشخص';
-            error_log('FarazSMS API Error: ' . print_r($result, true));
-            return new WP_Error('sms_send_error', 'ارسال پیامک ناموفق بود: ' . $error_message);
+        if (isset($result['status']) && $result['status'] === 'success') {
+            return [
+                'success' => true,
+                'message' => 'کد OTP ارسال شد'
+            ];
         }
 
-        return [
-            'success' => true,
-            'message' => 'کد OTP ارسال شد'
-        ];
+        $error_message = isset($result['message']) ? $result['message'] : 'خطای نامشخص';
+        error_log('FarazSMS API Error: ' . print_r($result, true));
+        return new WP_Error('sms_send_error', 'ارسال پیامک ناموفق بود: ' . $error_message);
     }
-} 
+}
